@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 
-const POSITIONS = ['Goalkeeper', 'Defender', 'Winger', 'Pivot', 'Universal']
+const POSITIONS = ['Goalkeeper', 'Defender', 'Winger', 'Pivot']
 
 export default function SignUpPage({ onSwitchToLogin }) {
   const { signUp } = useAuth()

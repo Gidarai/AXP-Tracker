@@ -91,7 +91,20 @@ export function AuthProvider({ children }) {
   }
 
   const signIn = async ({ email, password }) => {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+    let loginEmail = email
+    // If input doesn't look like an email, treat it as a username
+    if (!email.includes('@')) {
+      const { data: prof, error: lookupErr } = await supabase
+        .from('profiles')
+        .select('email')
+        .eq('username', email)
+        .single()
+      if (lookupErr || !prof?.email) {
+        return { data: null, error: { message: 'Username not found' } }
+      }
+      loginEmail = prof.email
+    }
+    const { data, error } = await supabase.auth.signInWithPassword({ email: loginEmail, password })
     return { data, error }
   }
 

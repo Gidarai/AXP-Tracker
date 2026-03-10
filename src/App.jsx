@@ -1,5 +1,6 @@
 import React, { useState, useCallback } from 'react'
 import { useAuth } from './context/AuthContext'
+import { useTheme } from './lib/useTheme'
 import Header from './components/Header'
 import LoginPage from './components/Auth/LoginPage'
 import SignUpPage from './components/Auth/SignUpPage'
@@ -17,6 +18,7 @@ import InvitesBanner from './components/Shared/InvitesBanner'
 
 export default function App() {
   const { user, profile, team, loading } = useAuth()
+  useTheme(user?.id) // Apply saved theme on mount
   const [authPage, setAuthPage] = useState('login')
   const [view, setView] = useState('dashboard')
   const [selectedMatchId, setSelectedMatchId] = useState(null)

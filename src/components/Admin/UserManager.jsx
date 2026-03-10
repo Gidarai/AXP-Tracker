@@ -5,7 +5,7 @@ import { useAuth } from '../../context/AuthContext'
 
 const ROLES = ['player', 'owner', 'admin']
 
-const POSITIONS = ['Goalkeeper', 'Defender', 'Midfielder', 'Forward', 'Utility']
+const POSITIONS = ['Goalkeeper', 'Defender', 'Winger', 'Pivot']
 
 export default function UserManager({ showToast }) {
   const { user: currentUser } = useAuth()

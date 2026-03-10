@@ -24,7 +24,7 @@ export default function MatchSheet({ player, onSave, onUpdate, editingMatch, onC
     }
   }, [editingMatch])
 
-  const totalAXP = calculateTotalAXP(actionState)
+  const totalAXP = calculateTotalAXP(actionState, player?.position)
   const rating = calculateRating(totalAXP)
   const goalCount = actionState['goal'] || 0
 

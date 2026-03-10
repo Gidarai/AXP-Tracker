@@ -5,7 +5,7 @@ import ActionRow from '../ActionRow'
 export default function MatchSheet({ matchDate, opponent, playerName, position, initialActions, onSave, onCancel, saving }) {
   const [actionState, setActionState] = useState(() => initialActions ? { ...initialActions } : createEmptyActionState())
 
-  const totalAXP = calculateTotalAXP(actionState)
+  const totalAXP = calculateTotalAXP(actionState, position)
   const rating = calculateRating(totalAXP)
   const goalCount = actionState['goal'] || 0
 

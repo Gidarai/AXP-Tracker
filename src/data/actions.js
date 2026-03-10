@@ -79,6 +79,14 @@ export const ACTIONS = [
     type: 'counter',
   },
   {
+    id: 'assist',
+    category: 'Passing',
+    action: 'Assist',
+    notes: 'Highlight',
+    axp: 4.0,
+    type: 'counter',
+  },
+  {
     id: 'tackle',
     category: 'Defending',
     action: 'Tackle',
@@ -122,20 +130,30 @@ export function createEmptyActionState() {
   return state
 }
 
-export function calculateTotalAXP(actionState) {
+// Position-based category multipliers (1.0 = no bonus)
+export const POSITION_BONUSES = {
+  Goalkeeper: { Shooting: 1.0, Dribbling: 1.0, Passing: 1.0, Defending: 1.5 },
+  Defender:   { Shooting: 1.0, Dribbling: 1.0, Passing: 1.0, Defending: 1.3 },
+  Winger:     { Shooting: 1.0, Dribbling: 1.3, Passing: 1.0, Defending: 1.0 },
+  Pivot:      { Shooting: 1.3, Dribbling: 1.0, Passing: 1.0, Defending: 1.0 },
+}
+
+export function calculateTotalAXP(actionState, position) {
+  const bonuses = POSITION_BONUSES[position] || null
   let total = 0
   ACTIONS.forEach((a) => {
+    const multiplier = bonuses ? (bonuses[a.category] || 1.0) : 1.0
     if (a.type === 'counter') {
-      total += (actionState[a.id] || 0) * a.axp
+      total += (actionState[a.id] || 0) * a.axp * multiplier
     } else if (a.type === 'toggle' && actionState[a.id]) {
-      total += a.axp
+      total += a.axp * multiplier
     } else if (a.type === 'auto' && a.id === 'hat_trick_bonus') {
       if ((actionState['goal'] || 0) >= 3) {
-        total += a.axp
+        total += a.axp * multiplier
       }
     }
   })
-  return total
+  return Math.round(total * 10) / 10
 }
 
 export function calculateRating(axp) {

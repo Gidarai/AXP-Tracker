@@ -3,7 +3,7 @@ import { useAuth } from '../../context/AuthContext'
 
 export default function LoginPage({ onSwitchToSignUp }) {
   const { signIn } = useAuth()
-  const [email, setEmail] = useState('')
+  const [identifier, setIdentifier] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -12,7 +12,7 @@ export default function LoginPage({ onSwitchToSignUp }) {
     e.preventDefault()
     setError('')
     setLoading(true)
-    const { error: err } = await signIn({ email, password })
+    const { error: err } = await signIn({ email: identifier, password })
     if (err) setError(err.message)
     setLoading(false)
   }
@@ -26,13 +26,13 @@ export default function LoginPage({ onSwitchToSignUp }) {
 
         <form onSubmit={handleSubmit} className="auth-form">
           <div className="form-group">
-            <label className="form-label">Email</label>
+            <label className="form-label">Email or Username</label>
             <input
               className="form-input"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@example.com"
+              type="text"
+              value={identifier}
+              onChange={(e) => setIdentifier(e.target.value)}
+              placeholder="you@example.com or username"
               required
             />
           </div>

@@ -82,7 +82,7 @@ function MatchDetail({ match, onBack }) {
   )
 }
 
-export default function MatchHistory({ matches, onDelete, onExport }) {
+export default function MatchHistory({ matches, onDelete, onExport, onEdit }) {
   const [selectedId, setSelectedId] = useState(null)
   const [expandedId, setExpandedId] = useState(null)
 
@@ -157,6 +157,15 @@ export default function MatchHistory({ matches, onDelete, onExport }) {
                     <div className="history-actions-bar">
                       <button className="history-btn" onClick={() => setSelectedId(match.id)}>
                         Full Details
+                      </button>
+                      <button
+                        className="history-btn edit"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          onEdit(match)
+                        }}
+                      >
+                        Edit
                       </button>
                       <button
                         className="history-btn delete"

@@ -1,12 +1,28 @@
-import React, { useState, useCallback } from 'react'
+import React, { useState, useCallback, useEffect } from 'react'
 import { ACTIONS, createEmptyActionState, calculateTotalAXP, calculateRating, ratingClass } from '../data/actions'
 import ActionRow from './ActionRow'
 
-export default function MatchSheet({ player, onSave, showToast }) {
-  const [step, setStep] = useState('setup') // 'setup' | 'tracking'
-  const [matchDate, setMatchDate] = useState(() => new Date().toISOString().slice(0, 10))
-  const [opponent, setOpponent] = useState('')
-  const [actionState, setActionState] = useState(createEmptyActionState)
+export default function MatchSheet({ player, onSave, onUpdate, editingMatch, onCancelEdit, showToast }) {
+  const isEditing = !!editingMatch
+  const [step, setStep] = useState(() => editingMatch ? 'tracking' : 'setup')
+  const [matchDate, setMatchDate] = useState(() => editingMatch?.matchDate || new Date().toISOString().slice(0, 10))
+  const [opponent, setOpponent] = useState(() => editingMatch?.opponent || '')
+  const [actionState, setActionState] = useState(() => editingMatch ? { ...editingMatch.actions } : createEmptyActionState())
+
+  // Reset form when switching between edit/new mode
+  useEffect(() => {
+    if (editingMatch) {
+      setStep('tracking')
+      setMatchDate(editingMatch.matchDate)
+      setOpponent(editingMatch.opponent || '')
+      setActionState({ ...editingMatch.actions })
+    } else {
+      setStep('setup')
+      setMatchDate(new Date().toISOString().slice(0, 10))
+      setOpponent('')
+      setActionState(createEmptyActionState())
+    }
+  }, [editingMatch])
 
   const totalAXP = calculateTotalAXP(actionState)
   const rating = calculateRating(totalAXP)
@@ -21,6 +37,20 @@ export default function MatchSheet({ player, onSave, showToast }) {
   }
 
   const handleSave = () => {
+    if (isEditing) {
+      const updated = {
+        ...editingMatch,
+        matchDate,
+        opponent: opponent.trim(),
+        actions: { ...actionState },
+        totalAXP,
+        rating,
+      }
+      onUpdate(updated)
+      showToast(`Match updated — ${totalAXP.toFixed(1)} AXP (${rating}/10)`)
+      return
+    }
+
     const record = {
       id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
       playerId: player.id,
@@ -99,7 +129,7 @@ export default function MatchSheet({ player, onSave, showToast }) {
   return (
     <div>
       {/* Match context bar */}
-      <div className="match-context-bar">
+      <div className={`match-context-bar ${isEditing ? 'editing' : ''}`}>
         <span>{player.name}</span>
         <span className="match-context-sep">/</span>
         <span>{player.position}</span>
@@ -151,11 +181,17 @@ export default function MatchSheet({ player, onSave, showToast }) {
       {/* Action Buttons */}
       <div className="btn-row">
         <button className="btn btn-primary" onClick={handleSave}>
-          Save Match
+          {isEditing ? 'Update Match' : 'Save Match'}
         </button>
-        <button className="btn btn-secondary" onClick={handleReset}>
-          Reset Sheet
-        </button>
+        {isEditing ? (
+          <button className="btn btn-secondary" onClick={onCancelEdit}>
+            Cancel Edit
+          </button>
+        ) : (
+          <button className="btn btn-secondary" onClick={handleReset}>
+            Reset Sheet
+          </button>
+        )}
       </div>
     </div>
   )

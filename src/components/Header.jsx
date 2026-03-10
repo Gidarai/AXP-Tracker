@@ -13,6 +13,12 @@ export default function Header({ view, setView, player, onSwitchPlayer }) {
         </button>
         <nav className="header-nav">
           <button
+            className={`nav-btn ${view === 'dashboard' ? 'active' : ''}`}
+            onClick={() => setView('dashboard')}
+          >
+            Dashboard
+          </button>
+          <button
             className={`nav-btn ${view === 'match' ? 'active' : ''}`}
             onClick={() => setView('match')}
           >

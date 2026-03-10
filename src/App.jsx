@@ -3,6 +3,7 @@ import Header from './components/Header'
 import PlayerSelect from './components/PlayerSelect'
 import MatchSheet from './components/MatchSheet'
 import MatchHistory from './components/MatchHistory'
+import Dashboard from './components/Dashboard'
 
 const MATCHES_KEY = 'axp_tracker_matches'
 const PLAYERS_KEY = 'axp_tracker_players'
@@ -63,14 +64,32 @@ export default function App() {
 
   const handleSwitchPlayer = useCallback(() => {
     setActivePlayer(null)
+    setEditingMatch(null)
     setView('match')
+  }, [])
+
+  const handleSetView = useCallback((v) => {
+    if (v !== 'match') setEditingMatch(null)
+    setView(v)
   }, [])
 
   // Match management
   const playerMatches = matches.filter((m) => m.playerId === activePlayer?.id)
+  const [editingMatch, setEditingMatch] = useState(null)
 
   const handleSaveMatch = useCallback((record) => {
     setMatches((prev) => [record, ...prev])
+  }, [])
+
+  const handleUpdateMatch = useCallback((updated) => {
+    setMatches((prev) => prev.map((m) => m.id === updated.id ? updated : m))
+    setEditingMatch(null)
+    setView('history')
+  }, [])
+
+  const handleEditMatch = useCallback((match) => {
+    setEditingMatch(match)
+    setView('match')
   }, [])
 
   const handleDeleteMatch = useCallback((id) => {
@@ -130,7 +149,7 @@ export default function App() {
     <div>
       <Header
         view={view}
-        setView={setView}
+        setView={handleSetView}
         player={activePlayer}
         onSwitchPlayer={handleSwitchPlayer}
       />
@@ -140,6 +159,9 @@ export default function App() {
           <MatchSheet
             player={activePlayer}
             onSave={handleSaveMatch}
+            onUpdate={handleUpdateMatch}
+            editingMatch={editingMatch}
+            onCancelEdit={() => { setEditingMatch(null); setView('history') }}
             showToast={showToast}
           />
         )}
@@ -160,8 +182,15 @@ export default function App() {
               matches={playerMatches}
               onDelete={handleDeleteMatch}
               onExport={handleExport}
+              onEdit={handleEditMatch}
             />
           </>
+        )}
+        {view === 'dashboard' && (
+          <Dashboard
+            players={players}
+            matches={matches}
+          />
         )}
       </main>
 

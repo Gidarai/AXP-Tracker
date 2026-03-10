@@ -137,3 +137,18 @@ export function calculateTotalAXP(actionState) {
   })
   return total
 }
+
+export function calculateRating(axp) {
+  if (axp <= 0) return 1.0
+  if (axp >= 80) return 10.0
+  // Logarithmic curve: rises fast early, flattens toward 10
+  const rating = 1 + 9 * (1 - Math.exp(-axp / 28))
+  return Math.round(rating * 10) / 10
+}
+
+export function ratingClass(rating) {
+  if (rating >= 10) return 'perfect'
+  if (rating >= 8) return 'elite'
+  if (rating >= 6) return 'good'
+  return ''
+}

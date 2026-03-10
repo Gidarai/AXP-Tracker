@@ -72,6 +72,16 @@ h1, h2, h3, h4 {
   display: flex;
   align-items: center;
   gap: 0.75rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  text-align: left;
+  transition: opacity 0.15s;
+}
+
+.header-brand:hover {
+  opacity: 0.8;
 }
 
 .header-logo {
@@ -390,6 +400,7 @@ h1, h2, h3, h4 {
   border-radius: var(--radius);
   padding: 1rem 1.5rem;
   margin-bottom: 1.5rem;
+  gap: 1rem;
 }
 
 .total-label {
@@ -408,43 +419,307 @@ h1, h2, h3, h4 {
   line-height: 1;
 }
 
-/* ─── RATING INPUTS ─── */
-.ratings-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-}
-
-.rating-card {
+/* ─── RATING CIRCLE ─── */
+.rating-circle {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
   background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1rem;
-  text-align: center;
+  border: 3px solid var(--border-light);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all 0.3s;
 }
 
-.rating-card .form-label {
-  margin-bottom: 0.5rem;
-  display: block;
-}
-
-.rating-input {
-  background: var(--bg-secondary);
-  border: 1px solid var(--border);
-  color: var(--text-primary);
-  font-family: 'Bebas Neue', sans-serif;
-  font-size: 2rem;
+.rating-circle.large {
   width: 80px;
-  text-align: center;
-  padding: 0.3rem;
-  border-radius: var(--radius-sm);
-  outline: none;
-  transition: border-color 0.2s;
+  height: 80px;
+  border-width: 3px;
 }
 
-.rating-input:focus {
-  border-color: var(--accent);
+.rating-circle.good {
+  border-color: var(--green);
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.rating-circle.elite {
+  border: none;
+  background: rgba(234, 179, 8, 0.08);
+  position: relative;
+  overflow: visible;
+  box-shadow:
+    0 0 15px rgba(234, 179, 8, 0.3),
+    0 0 30px rgba(234, 179, 8, 0.15),
+    inset 0 0 15px rgba(234, 179, 8, 0.1);
+  animation: eliteGlow 2s ease-in-out infinite;
+}
+
+/* Spinning electric border */
+.rating-circle.elite::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  padding: 3px;
+  background: conic-gradient(
+    from 0deg,
+    #fde047,
+    transparent 40deg,
+    #fbbf24 120deg,
+    transparent 160deg,
+    #fde047 240deg,
+    transparent 280deg,
+    #fbbf24 340deg,
+    #fde047 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: eliteSpin 3s linear infinite;
+}
+
+/* Lightning spark flickers */
+.rating-circle.elite::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 90deg,
+    transparent 0deg,
+    rgba(253, 224, 71, 0.6) 2deg,
+    transparent 4deg,
+    transparent 90deg,
+    rgba(251, 191, 36, 0.4) 92deg,
+    transparent 94deg,
+    transparent 200deg,
+    rgba(253, 224, 71, 0.5) 202deg,
+    transparent 204deg,
+    transparent 310deg,
+    rgba(251, 191, 36, 0.3) 312deg,
+    transparent 314deg
+  );
+  animation: eliteSpin 2s linear infinite reverse;
+  filter: blur(1px);
+}
+
+.rating-circle.elite.large::before {
+  inset: -4px;
+  padding: 4px;
+}
+
+.rating-circle.elite.large::after {
+  inset: -12px;
+}
+
+@keyframes eliteSpin {
+  to { rotate: 360deg; }
+}
+
+/* ─── PERFECT 10 (molten/inferno) ─── */
+.rating-circle.perfect {
+  border: none;
+  background: rgba(239, 68, 68, 0.06);
+  position: relative;
+  overflow: visible;
+  box-shadow:
+    0 0 20px rgba(249, 115, 22, 0.35),
+    0 0 40px rgba(239, 68, 68, 0.15),
+    inset 0 0 15px rgba(249, 115, 22, 0.1);
+  animation: perfectGlow 2.5s ease-in-out infinite;
+}
+
+/* Molten spinning border */
+.rating-circle.perfect::before {
+  content: '';
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  padding: 3px;
+  background: conic-gradient(
+    from 0deg,
+    #fde047,
+    #f97316 60deg,
+    #ef4444 120deg,
+    #fff 150deg,
+    #ef4444 180deg,
+    #f97316 240deg,
+    #fde047 300deg,
+    #fff 330deg,
+    #fde047 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: eliteSpin 2s linear infinite;
+}
+
+/* Ember sparks */
+.rating-circle.perfect::after {
+  content: '';
+  position: absolute;
+  inset: -10px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 180deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.7) 1deg,
+    transparent 3deg,
+    transparent 70deg,
+    rgba(249, 115, 22, 0.6) 72deg,
+    transparent 74deg,
+    transparent 140deg,
+    rgba(239, 68, 68, 0.5) 142deg,
+    transparent 144deg,
+    transparent 210deg,
+    rgba(255, 255, 255, 0.5) 212deg,
+    transparent 214deg,
+    transparent 280deg,
+    rgba(253, 224, 71, 0.5) 282deg,
+    transparent 284deg
+  );
+  animation: eliteSpin 1.5s linear infinite reverse;
+  filter: blur(1.5px);
+}
+
+.rating-circle.perfect.large::before {
+  inset: -4px;
+  padding: 4px;
+}
+
+.rating-circle.perfect.large::after {
+  inset: -14px;
+}
+
+.rating-circle.perfect .rating-circle-value {
+  color: #fff;
+  text-shadow: 0 0 14px rgba(249, 115, 22, 0.8), 0 0 28px rgba(239, 68, 68, 0.4);
+  animation: perfectText 2s ease-in-out infinite;
+  position: relative;
+  z-index: 1;
+}
+
+.rating-circle.perfect .rating-circle-label {
+  animation: perfectText 2s ease-in-out infinite;
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes perfectGlow {
+  0%, 100% {
+    box-shadow:
+      0 0 20px rgba(249, 115, 22, 0.35),
+      0 0 40px rgba(239, 68, 68, 0.15),
+      inset 0 0 15px rgba(249, 115, 22, 0.1);
+  }
+  33% {
+    box-shadow:
+      0 0 28px rgba(239, 68, 68, 0.5),
+      0 0 56px rgba(239, 68, 68, 0.2),
+      0 0 80px rgba(249, 115, 22, 0.08),
+      inset 0 0 20px rgba(239, 68, 68, 0.12);
+  }
+  66% {
+    box-shadow:
+      0 0 24px rgba(253, 224, 71, 0.45),
+      0 0 48px rgba(249, 115, 22, 0.2),
+      inset 0 0 18px rgba(253, 224, 71, 0.1);
+  }
+}
+
+@keyframes perfectText {
+  0%, 100% {
+    color: #fde047;
+    text-shadow: 0 0 14px rgba(253, 224, 71, 0.7), 0 0 28px rgba(249, 115, 22, 0.3);
+  }
+  25% {
+    color: #fff;
+    text-shadow: 0 0 18px rgba(255, 255, 255, 0.9), 0 0 36px rgba(249, 115, 22, 0.5);
+  }
+  50% {
+    color: #f97316;
+    text-shadow: 0 0 14px rgba(249, 115, 22, 0.7), 0 0 28px rgba(239, 68, 68, 0.3);
+  }
+  75% {
+    color: #ef4444;
+    text-shadow: 0 0 18px rgba(239, 68, 68, 0.8), 0 0 36px rgba(239, 68, 68, 0.3);
+  }
+}
+
+@keyframes eliteGlow {
+  0%, 100% {
+    box-shadow:
+      0 0 15px rgba(234, 179, 8, 0.3),
+      0 0 30px rgba(234, 179, 8, 0.15),
+      inset 0 0 15px rgba(234, 179, 8, 0.1);
+  }
+  50% {
+    box-shadow:
+      0 0 20px rgba(234, 179, 8, 0.5),
+      0 0 40px rgba(234, 179, 8, 0.25),
+      0 0 60px rgba(234, 179, 8, 0.1),
+      inset 0 0 20px rgba(234, 179, 8, 0.15);
+  }
+}
+
+.rating-circle-value {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 1.5rem;
+  color: #fff;
+  line-height: 1;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.rating-circle.large .rating-circle-value {
+  font-size: 2.2rem;
+}
+
+.rating-circle.good .rating-circle-value {
+  color: #4ade80;
+  text-shadow: 0 0 8px rgba(34, 197, 94, 0.3);
+}
+
+.rating-circle.elite .rating-circle-value {
+  color: #fde047;
+  text-shadow: 0 0 12px rgba(234, 179, 8, 0.6), 0 0 24px rgba(234, 179, 8, 0.2);
+  animation: eliteText 1.5s ease-in-out infinite;
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes eliteText {
+  0%, 100% {
+    color: #fde047;
+    text-shadow: 0 0 12px rgba(234, 179, 8, 0.6), 0 0 24px rgba(234, 179, 8, 0.2);
+  }
+  25% {
+    color: #fff;
+    text-shadow: 0 0 16px rgba(253, 224, 71, 0.9), 0 0 32px rgba(234, 179, 8, 0.4);
+  }
+  50% {
+    color: #fbbf24;
+    text-shadow: 0 0 8px rgba(234, 179, 8, 0.4), 0 0 16px rgba(234, 179, 8, 0.15);
+  }
+  75% {
+    color: #fde047;
+    text-shadow: 0 0 20px rgba(253, 224, 71, 0.8), 0 0 40px rgba(234, 179, 8, 0.3);
+  }
+}
+
+.rating-circle-label {
+  font-size: 0.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+}
+
+.rating-circle.large .rating-circle-label {
+  font-size: 0.6rem;
 }
 
 /* ─── BUTTONS ─── */
@@ -542,6 +817,17 @@ h1, h2, h3, h4 {
 .history-card:hover {
   background: var(--bg-card-hover);
   border-color: var(--border-light);
+}
+
+.history-card-main {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.history-card-left {
+  flex: 1;
+  min-width: 0;
 }
 
 .history-card-top {
@@ -668,9 +954,16 @@ h1, h2, h3, h4 {
   font-size: 2rem;
 }
 
+.detail-right {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+}
+
 .detail-axp {
   font-family: 'Bebas Neue', sans-serif;
-  font-size: 2.5rem;
+  font-size: 1.3rem;
   background: linear-gradient(135deg, var(--green), var(--blue));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -1063,10 +1356,6 @@ h1, h2, h3, h4 {
 
   .total-value {
     font-size: 2.2rem;
-  }
-
-  .ratings-row {
-    grid-template-columns: 1fr;
   }
 
   .btn-row {

@@ -4,13 +4,13 @@ export default function Header({ view, setView, player, onSwitchPlayer }) {
   return (
     <header className="app-header">
       <div className="header-inner">
-        <div className="header-brand">
+        <button className="header-brand" onClick={onSwitchPlayer}>
           <div className="header-logo">AXP</div>
           <div>
             <h1 className="header-title">AXP Tracker</h1>
             <div className="header-subtitle">Futsal Performance Tracker</div>
           </div>
-        </div>
+        </button>
         <nav className="header-nav">
           <button
             className={`nav-btn ${view === 'match' ? 'active' : ''}`}

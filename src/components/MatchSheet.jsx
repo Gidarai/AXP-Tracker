@@ -1,16 +1,15 @@
 import React, { useState, useCallback } from 'react'
-import { ACTIONS, createEmptyActionState, calculateTotalAXP } from '../data/actions'
+import { ACTIONS, createEmptyActionState, calculateTotalAXP, calculateRating, ratingClass } from '../data/actions'
 import ActionRow from './ActionRow'
 
 export default function MatchSheet({ player, onSave, showToast }) {
   const [step, setStep] = useState('setup') // 'setup' | 'tracking'
   const [matchDate, setMatchDate] = useState(() => new Date().toISOString().slice(0, 10))
   const [opponent, setOpponent] = useState('')
-  const [playerRating, setPlayerRating] = useState('')
-  const [roleRating, setRoleRating] = useState('')
   const [actionState, setActionState] = useState(createEmptyActionState)
 
   const totalAXP = calculateTotalAXP(actionState)
+  const rating = calculateRating(totalAXP)
   const goalCount = actionState['goal'] || 0
 
   const handleActionChange = useCallback((id, val) => {
@@ -29,29 +28,24 @@ export default function MatchSheet({ player, onSave, showToast }) {
       position: player.position,
       matchDate,
       opponent: opponent.trim(),
-      playerRating: playerRating ? parseFloat(playerRating) : null,
-      roleRating: roleRating ? parseFloat(roleRating) : null,
       actions: { ...actionState },
       totalAXP,
+      rating,
       createdAt: new Date().toISOString(),
     }
 
     onSave(record)
-    showToast(`Match saved — ${totalAXP.toFixed(1)} AXP`)
+    showToast(`Match saved — ${totalAXP.toFixed(1)} AXP (${rating}/10)`)
 
     // Reset for next match
     setStep('setup')
     setMatchDate(new Date().toISOString().slice(0, 10))
     setOpponent('')
-    setPlayerRating('')
-    setRoleRating('')
     setActionState(createEmptyActionState())
   }
 
   const handleReset = () => {
     setActionState(createEmptyActionState())
-    setPlayerRating('')
-    setRoleRating('')
   }
 
   // Step 1: Match setup (date + opponent)
@@ -122,10 +116,16 @@ export default function MatchSheet({ player, onSave, showToast }) {
         </button>
       </div>
 
-      {/* Total AXP */}
+      {/* Total AXP + Rating */}
       <div className="total-bar">
-        <span className="total-label">Total AXP This Match</span>
-        <span className="total-value">{totalAXP.toFixed(1)}</span>
+        <div>
+          <span className="total-label">Total AXP This Match</span>
+          <span className="total-value">{totalAXP.toFixed(1)}</span>
+        </div>
+        <div className={`rating-circle ${ratingClass(rating)}`}>
+          <span className="rating-circle-value">{rating.toFixed(1)}</span>
+          <span className="rating-circle-label">Rating</span>
+        </div>
       </div>
 
       {/* Action Sheet */}
@@ -146,36 +146,6 @@ export default function MatchSheet({ player, onSave, showToast }) {
             goalCount={goalCount}
           />
         ))}
-      </div>
-
-      {/* Ratings */}
-      <div className="ratings-row">
-        <div className="rating-card">
-          <label className="form-label">Player Rating (1-10)</label>
-          <input
-            className="rating-input"
-            type="number"
-            min="1"
-            max="10"
-            step="0.1"
-            placeholder="—"
-            value={playerRating}
-            onChange={(e) => setPlayerRating(e.target.value)}
-          />
-        </div>
-        <div className="rating-card">
-          <label className="form-label">Role Rating (1-10)</label>
-          <input
-            className="rating-input"
-            type="number"
-            min="1"
-            max="10"
-            step="0.1"
-            placeholder="—"
-            value={roleRating}
-            onChange={(e) => setRoleRating(e.target.value)}
-          />
-        </div>
       </div>
 
       {/* Action Buttons */}

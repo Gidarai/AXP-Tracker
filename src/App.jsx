@@ -1,199 +1,130 @@
-import React, { useState, useEffect, useCallback } from 'react'
+import React, { useState, useCallback } from 'react'
+import { useAuth } from './context/AuthContext'
 import Header from './components/Header'
-import PlayerSelect from './components/PlayerSelect'
-import MatchSheet from './components/MatchSheet'
-import MatchHistory from './components/MatchHistory'
-import Dashboard from './components/Dashboard'
-
-const MATCHES_KEY = 'axp_tracker_matches'
-const PLAYERS_KEY = 'axp_tracker_players'
-
-function loadJSON(key) {
-  try {
-    const raw = localStorage.getItem(key)
-    if (raw) {
-      const parsed = JSON.parse(raw)
-      return Array.isArray(parsed) ? parsed : []
-    }
-  } catch {
-    // corrupted data
-  }
-  return []
-}
-
-function saveJSON(key, data) {
-  localStorage.setItem(key, JSON.stringify(data))
-}
+import LoginPage from './components/Auth/LoginPage'
+import SignUpPage from './components/Auth/SignUpPage'
+import PlayerMatchList from './components/Player/PlayerMatchList'
+import PlayerMatchSheet from './components/Player/PlayerMatchSheet'
+import PlayerHistory from './components/Player/PlayerHistory'
+import PlayerDashboard from './components/Player/PlayerDashboard'
+import OwnerPanel from './components/Owner/OwnerPanel'
+import MatchManager from './components/Owner/MatchManager'
+import TeamRoster from './components/Owner/TeamRoster'
+import AdminPanel from './components/Admin/AdminPanel'
+import TeamManager from './components/Admin/TeamManager'
+import UserManager from './components/Admin/UserManager'
+import InvitesBanner from './components/Shared/InvitesBanner'
 
 export default function App() {
-  const [players, setPlayers] = useState(() => loadJSON(PLAYERS_KEY))
-  const [activePlayer, setActivePlayer] = useState(null)
-  const [view, setView] = useState('match')
-  const [matches, setMatches] = useState(() => loadJSON(MATCHES_KEY))
+  const { user, profile, team, loading } = useAuth()
+  const [authPage, setAuthPage] = useState('login')
+  const [view, setView] = useState('dashboard')
+  const [selectedMatchId, setSelectedMatchId] = useState(null)
   const [toast, setToast] = useState(null)
-
-  // Persist
-  useEffect(() => { saveJSON(MATCHES_KEY, matches) }, [matches])
-  useEffect(() => { saveJSON(PLAYERS_KEY, players) }, [players])
 
   const showToast = useCallback((msg) => {
     setToast(msg)
     setTimeout(() => setToast(null), 3000)
   }, [])
 
-  // Player management
-  const handleCreatePlayer = useCallback((data) => {
-    const player = {
-      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
-      name: data.name,
-      position: data.position,
-    }
-    setPlayers((prev) => [...prev, player])
-    setActivePlayer(player)
-    showToast(`Player "${player.name}" created`)
-  }, [showToast])
-
-  const handleSelectPlayer = useCallback((player) => {
-    setActivePlayer(player)
-  }, [])
-
-  const handleDeletePlayer = useCallback((id) => {
-    setPlayers((prev) => prev.filter((p) => p.id !== id))
-    showToast('Player deleted')
-  }, [showToast])
-
-  const handleSwitchPlayer = useCallback(() => {
-    setActivePlayer(null)
-    setEditingMatch(null)
-    setView('match')
+  const openMatchSheet = useCallback((matchId) => {
+    setSelectedMatchId(matchId)
+    setView('sheet')
   }, [])
 
   const handleSetView = useCallback((v) => {
-    if (v !== 'match') setEditingMatch(null)
+    if (v !== 'sheet') setSelectedMatchId(null)
     setView(v)
   }, [])
 
-  // Match management
-  const playerMatches = matches.filter((m) => m.playerId === activePlayer?.id)
-  const [editingMatch, setEditingMatch] = useState(null)
+  // Loading
+  if (loading) {
+    return (
+      <div className="auth-page">
+        <div className="auth-card">
+          <div className="auth-logo">AXP</div>
+          <p className="auth-subtitle">Loading...</p>
+        </div>
+      </div>
+    )
+  }
 
-  const handleSaveMatch = useCallback((record) => {
-    setMatches((prev) => [record, ...prev])
-  }, [])
-
-  const handleUpdateMatch = useCallback((updated) => {
-    setMatches((prev) => prev.map((m) => m.id === updated.id ? updated : m))
-    setEditingMatch(null)
-    setView('history')
-  }, [])
-
-  const handleEditMatch = useCallback((match) => {
-    setEditingMatch(match)
-    setView('match')
-  }, [])
-
-  const handleDeleteMatch = useCallback((id) => {
-    setMatches((prev) => prev.filter((m) => m.id !== id))
-    showToast('Match deleted')
-  }, [showToast])
-
-  const handleExport = useCallback(() => {
-    const json = JSON.stringify(playerMatches, null, 2)
-    const blob = new Blob([json], { type: 'application/json' })
-    const url = URL.createObjectURL(blob)
-    const a = document.createElement('a')
-    a.href = url
-    a.download = `axp_${activePlayer?.name || 'tracker'}_${new Date().toISOString().slice(0, 10)}.json`
-    document.body.appendChild(a)
-    a.click()
-    document.body.removeChild(a)
-    URL.revokeObjectURL(url)
-    showToast('JSON exported!')
-  }, [playerMatches, activePlayer, showToast])
-
-  const handleImport = useCallback((e) => {
-    const file = e.target.files?.[0]
-    if (!file) return
-    const reader = new FileReader()
-    reader.onload = (ev) => {
-      try {
-        const data = JSON.parse(ev.target.result)
-        if (Array.isArray(data)) {
-          setMatches((prev) => [...data, ...prev])
-          showToast(`Imported ${data.length} matches`)
-        }
-      } catch {
-        showToast('Invalid JSON file')
-      }
+  // Not logged in
+  if (!user) {
+    if (authPage === 'signup') {
+      return <SignUpPage onSwitchToLogin={() => setAuthPage('login')} />
     }
-    reader.readAsText(file)
-    e.target.value = ''
-  }, [showToast])
+    return <LoginPage onSwitchToSignUp={() => setAuthPage('signup')} />
+  }
 
-  // No active player → show player select
-  if (!activePlayer) {
+  const role = profile?.role || 'player'
+
+  // Player with no team
+  if (role === 'player' && !team) {
     return (
       <div>
-        <PlayerSelect
-          players={players}
-          onSelect={handleSelectPlayer}
-          onCreate={handleCreatePlayer}
-          onDelete={handleDeletePlayer}
-        />
+        <Header view={view} setView={handleSetView} role={role} hasTeam={false} />
+        <main className="app-container">
+          <InvitesBanner showToast={showToast} />
+          <div className="no-team-message">
+            <h2>Welcome, {profile?.username || 'Player'}!</h2>
+            <p>You're not on a team yet. Wait for a team owner to invite you.</p>
+          </div>
+        </main>
         {toast && <div className="toast">{toast}</div>}
       </div>
     )
   }
 
+  // Render view based on role
+  const renderView = () => {
+    // Admin views
+    if (role === 'admin') {
+      switch (view) {
+        case 'admin': return <AdminPanel />
+        case 'teams': return <TeamManager showToast={showToast} />
+        case 'users': return <UserManager showToast={showToast} />
+        case 'matches': return <MatchManager showToast={showToast} />
+        case 'dashboard': return <PlayerDashboard />
+        default: return <AdminPanel />
+      }
+    }
+
+    // Owner views
+    if (role === 'owner') {
+      switch (view) {
+        case 'dashboard': return <PlayerDashboard />
+        case 'matches': return <MatchManager showToast={showToast} />
+        case 'roster': return <TeamRoster showToast={showToast} />
+        case 'sheet':
+          return selectedMatchId
+            ? <PlayerMatchSheet matchId={selectedMatchId} onBack={() => handleSetView('matches')} showToast={showToast} />
+            : <MatchManager showToast={showToast} />
+        case 'history': return <PlayerHistory />
+        default: return <PlayerDashboard />
+      }
+    }
+
+    // Player views
+    switch (view) {
+      case 'dashboard': return <PlayerDashboard />
+      case 'matches': return <PlayerMatchList onSelectMatch={openMatchSheet} />
+      case 'sheet':
+        return selectedMatchId
+          ? <PlayerMatchSheet matchId={selectedMatchId} onBack={() => handleSetView('matches')} showToast={showToast} />
+          : <PlayerMatchList onSelectMatch={openMatchSheet} />
+      case 'history': return <PlayerHistory />
+      default: return <PlayerDashboard />
+    }
+  }
+
   return (
     <div>
-      <Header
-        view={view}
-        setView={handleSetView}
-        player={activePlayer}
-        onSwitchPlayer={handleSwitchPlayer}
-      />
-
+      <Header view={view} setView={handleSetView} role={role} hasTeam={!!team} />
       <main className="app-container">
-        {view === 'match' && (
-          <MatchSheet
-            player={activePlayer}
-            onSave={handleSaveMatch}
-            onUpdate={handleUpdateMatch}
-            editingMatch={editingMatch}
-            onCancelEdit={() => { setEditingMatch(null); setView('history') }}
-            showToast={showToast}
-          />
-        )}
-        {view === 'history' && (
-          <>
-            <div style={{ marginBottom: '1rem' }}>
-              <label className="btn btn-secondary" style={{ cursor: 'pointer' }}>
-                Import JSON
-                <input
-                  type="file"
-                  accept=".json"
-                  onChange={handleImport}
-                  style={{ display: 'none' }}
-                />
-              </label>
-            </div>
-            <MatchHistory
-              matches={playerMatches}
-              onDelete={handleDeleteMatch}
-              onExport={handleExport}
-              onEdit={handleEditMatch}
-            />
-          </>
-        )}
-        {view === 'dashboard' && (
-          <Dashboard
-            players={players}
-            matches={matches}
-          />
-        )}
+        <InvitesBanner showToast={showToast} />
+        {renderView()}
       </main>
-
       {toast && <div className="toast">{toast}</div>}
     </div>
   )
